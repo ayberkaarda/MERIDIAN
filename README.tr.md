@@ -9,7 +9,7 @@
 [![CI](https://github.com/ayberkaarda/MERIDIAN/actions/workflows/ci.yml/badge.svg)](https://github.com/ayberkaarda/MERIDIAN/actions/workflows/ci.yml)
 [![Lisans MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-<img src="docs/screenshots/desktop-hero.png" alt="MERIDIAN masaüstü açılış ekranında Dünya üzerinde gün doğumu" width="900">
+<img src="docs/screenshots/departure-earth-desktop.png" alt="MERIDIAN masaüstü açılış ekranında Dünya üzerinde gün doğumu" width="900">
 
 </div>
 
@@ -54,22 +54,22 @@ Görüntüler Chromium’da masaüstü için **1440 × 900**, mobil için **390 
 
 Turuncu çizgi **Orbit 02** yörüngesini gösterir. Diğer iki yörünge de karşılaştırma için görünür kalır.
 
-![Masaüstünde ikinci yörüngenin seçili olduğu yörünge sistemi](docs/screenshots/desktop-orbits.png)
+![Masaüstünde ikinci yörüngenin seçili olduğu yörünge sistemi](docs/screenshots/transit-orbit-02-desktop.png)
 
 ### Kenetlenme halkası
 
 Halka, uzay aracının ön kısmından hafifçe ayrılır. Bir çizgi seçili parçayı açıklamasına bağlar.
 
-![Masaüstünde kenetlenme halkası incelemesi](docs/screenshots/desktop-spacecraft.png)
+![Masaüstünde kenetlenme halkası incelemesi](docs/screenshots/arrival-docking-ring-desktop.png)
 
 ### Mobil
 
 Soldan sağa açılış sahnesi, **Orbit 02** ve **Docking Ring** görünümleri.
 
 <p align="center">
-  <img src="docs/screenshots/mobile-hero.png" width="260" alt="MERIDIAN mobil açılış ekranında Dünya üzerinde gün doğumu" />
-  <img src="docs/screenshots/mobile-orbits.png" width="260" alt="Mobilde ikinci yörüngenin seçili olduğu yörünge sistemi" />
-  <img src="docs/screenshots/mobile-spacecraft.png" width="260" alt="Mobilde kenetlenme halkası incelemesi" />
+  <img src="docs/screenshots/departure-earth-mobile.png" width="260" alt="MERIDIAN mobil açılış ekranında Dünya üzerinde gün doğumu" />
+  <img src="docs/screenshots/transit-orbit-02-mobile.png" width="260" alt="Mobilde ikinci yörüngenin seçili olduğu yörünge sistemi" />
+  <img src="docs/screenshots/arrival-docking-ring-mobile.png" width="260" alt="Mobilde kenetlenme halkası incelemesi" />
 </p>
 
 ## Teknoloji yığını

@@ -9,7 +9,7 @@ English | [Türkçe](README.tr.md)
 [![CI](https://github.com/ayberkaarda/MERIDIAN/actions/workflows/ci.yml/badge.svg)](https://github.com/ayberkaarda/MERIDIAN/actions/workflows/ci.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-<img src="docs/screenshots/desktop-hero.png" alt="MERIDIAN homepage with sunrise over Earth on desktop" width="900">
+<img src="docs/screenshots/departure-earth-desktop.png" alt="MERIDIAN homepage with sunrise over Earth on desktop" width="900">
 
 </div>
 
@@ -54,22 +54,22 @@ Captured in Chromium at **1440 × 900** on desktop and **390 × 844** on mobile.
 
 The orange path marks **Orbit 02**. The other two formations remain visible for comparison.
 
-![Orbit 02 highlighted in the orbital system on desktop](docs/screenshots/desktop-orbits.png)
+![Orbit 02 highlighted in the orbital system on desktop](docs/screenshots/transit-orbit-02-desktop.png)
 
 ### Docking ring
 
 The ring separates slightly from the front of the spacecraft. A line connects the selected component to its description.
 
-![Docking ring inspection on desktop](docs/screenshots/desktop-spacecraft.png)
+![Docking ring inspection on desktop](docs/screenshots/arrival-docking-ring-desktop.png)
 
 ### Mobile
 
 From left to right, the opening scene, **Orbit 02** and **Docking Ring**.
 
 <p align="center">
-  <img src="docs/screenshots/mobile-hero.png" width="260" alt="MERIDIAN homepage with sunrise over Earth on mobile" />
-  <img src="docs/screenshots/mobile-orbits.png" width="260" alt="Orbit 02 highlighted in the orbital system on mobile" />
-  <img src="docs/screenshots/mobile-spacecraft.png" width="260" alt="Docking ring inspection on mobile" />
+  <img src="docs/screenshots/departure-earth-mobile.png" width="260" alt="MERIDIAN homepage with sunrise over Earth on mobile" />
+  <img src="docs/screenshots/transit-orbit-02-mobile.png" width="260" alt="Orbit 02 highlighted in the orbital system on mobile" />
+  <img src="docs/screenshots/arrival-docking-ring-mobile.png" width="260" alt="Docking ring inspection on mobile" />
 </p>
 
 ## Tech stack
