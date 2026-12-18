@@ -126,54 +126,52 @@
     }
   }
 
-  /* Header */
-  /* Persistent controls keep a stable contrast pair while the scene changes. */
-  .site-header,
-  .progress-rail,
-  .progress-bar {
-    --chrome-surface: rgb(3 3 3 / 0.96);
-    --chrome-ink: var(--ink-light);
-    --chrome-muted: var(--muted);
-  }
-
-  :root[data-theme="light"] :is(.site-header, .progress-rail, .progress-bar) {
-    --chrome-surface: rgb(244 241 234 / 0.96);
-    --chrome-ink: var(--ink-dark);
-    --chrome-muted: var(--muted-on-light);
-  }
-
+  /* Keep the view clear across the full width of the opening shot. */
   .site-header {
+    --chrome: var(--bg-dark);
+    --chrome-muted: #b6bfce;
     position: fixed;
-    inset-inline: 0;
-    top: 0;
+    inset: 0 0 auto;
     z-index: var(--z-nav);
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: space-between;
     height: var(--header-height);
     padding-inline: var(--gutter);
-    color: var(--chrome-ink);
-    background-color: var(--chrome-surface);
+    color: var(--ink-light);
+    background: linear-gradient(var(--chrome), color-mix(in srgb, var(--chrome) 91%, transparent) 65%, transparent);
     pointer-events: none;
   }
 
-  .site-header > * {
-    pointer-events: auto;
+  .site-header:has(.progress-rail__item:first-child[data-active="true"]) {
+    background: linear-gradient(rgb(2 5 10 / 0.64), transparent);
   }
 
+  :root[data-theme="light"] .site-header {
+    --chrome: var(--bg-light);
+    --chrome-muted: var(--muted-on-light);
+    color: var(--ink-dark);
+  }
+
+  .site-header > * { pointer-events: auto; }
+  .site-header > .nav-toggle { justify-self: end; }
+
   .site-header__wordmark {
+    justify-self: start;
     display: inline-flex;
     align-items: center;
+    gap: 12px;
     min-height: 44px;
     margin: 0;
     color: inherit;
-    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-    font-size: 14px;
-    font-weight: 500;
+    font-size: clamp(15px, 1.3vw, 23px);
+    font-weight: 610;
     line-height: 1;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.21em;
     text-decoration: none;
   }
+
+  .meridian-mark { width: 2.4em; height: auto; }
 
   .nav-toggle {
     display: inline-flex;
@@ -191,8 +189,8 @@
 
   .nav-toggle__glyph {
     position: relative;
-    width: 20px;
-    height: 7px;
+    width: 26px;
+    height: 9px;
   }
 
   .nav-toggle__glyph::before,
@@ -252,7 +250,7 @@
     padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
     overflow-y: auto;
     overscroll-behavior: contain;
-    background-color: var(--bg-dark);
+    background: radial-gradient(ellipse at 100% 80%, #10223c, transparent 56%), var(--bg-dark);
     color: var(--ink-light);
   }
 
@@ -295,7 +293,7 @@
   }
 
   .nav-acts__link[aria-current] .nav-acts__numeral {
-    color: var(--ink-light);
+    color: var(--signal);
   }
 
   .nav-acts__mask {
@@ -306,6 +304,10 @@
 
   .nav-acts__title {
     display: block;
+    font-size: min(11.4vw, 13svh);
+    line-height: 1.04;
+    letter-spacing: -0.055em;
+    font-weight: 430;
     transition: color var(--motion-s) var(--ease-reveal);
   }
 
@@ -402,209 +404,127 @@
     }
   }
 
-  /* Progress rail: vertical in the right margin on wide screens */
-  .progress-rail {
-    display: none;
-  }
-
-  @media (width >= 48rem) {
-    .progress-rail {
-      position: fixed;
-      top: 50%;
-      right: var(--gutter);
-      z-index: var(--z-rail);
-      display: flex;
-      gap: var(--space-2);
-      color: var(--chrome-ink);
-      isolation: isolate;
-      pointer-events: none;
-      transform: translateY(-50%);
-    }
-
-    .progress-rail::before {
-      content: "";
-      position: absolute;
-      inset: calc(-1 * var(--space-1));
-      z-index: -1;
-      background-color: var(--chrome-surface);
-    }
-  }
-
+  /* The chapter links double as a location indicator. */
   .progress-rail__list {
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: var(--rail-length);
+    align-items: center;
+    gap: clamp(26px, 3.4vw, 68px);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .progress-rail__item {
+  .progress-rail__title {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    gap: var(--space-2);
-    line-height: 1;
-  }
-
-  .progress-rail__title {
-    opacity: 0;
-    transition: opacity var(--motion-s) var(--ease-reveal);
-  }
-
-  .progress-rail__numeral {
-    width: 3.5ch;
+    min-height: 44px;
     color: var(--chrome-muted);
-    transition: color var(--motion-s) var(--ease-reveal);
+    font-size: clamp(11px, 0.9vw, 14px);
+    font-weight: 500;
+    letter-spacing: 0.095em;
+    text-decoration: none;
+    transition: color var(--motion-xs);
   }
 
-  .progress-rail__item[data-active="true"] .progress-rail__title {
-    opacity: 1;
+  .progress-rail__title:is([aria-current], :hover, :focus-visible) {
+    color: inherit;
   }
 
-  .progress-rail__item[data-active="true"] .progress-rail__numeral {
-    color: var(--chrome-ink);
+  .progress-rail__title[aria-current]::before {
+    content: "";
+    position: absolute;
+    right: calc(100% + 10px);
+    width: 6px;
+    height: 6px;
+    background: var(--signal);
+    border-radius: 50%;
   }
 
-  .progress-rail__track,
+  .progress-bar__labels { display: none; }
+  .progress-bar__label:not([data-active="true"]) { display: none; }
+
   .progress-bar__track {
-    position: relative;
-    background-color: var(--hairline-soft);
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
   }
 
-  .progress-rail__track {
-    width: var(--hairline);
-  }
-
-  .progress-rail__fill,
   .progress-bar__fill {
     position: absolute;
     inset: 0;
-    background-color: currentColor;
-  }
-
-  .progress-rail__fill {
-    transform: scaleY(0);
-    transform-origin: top center;
-  }
-
-  /* Progress bar: a bottom hairline with the current act on narrow screens */
-  .progress-bar {
-    position: fixed;
-    inset-inline: 0;
-    bottom: 0;
-    z-index: var(--z-rail);
-    padding: 0 var(--gutter) max(var(--space-2), env(safe-area-inset-bottom));
-    color: var(--chrome-ink);
-    background-color: var(--chrome-surface);
-    pointer-events: none;
-  }
-
-  .progress-bar__labels {
-    display: grid;
-  }
-
-  .progress-bar__label {
-    grid-area: 1 / 1;
-    opacity: 0;
-    transition: opacity var(--motion-s) var(--ease-reveal);
-  }
-
-  .progress-bar__label[data-active="true"] {
-    opacity: 1;
-  }
-
-  .progress-bar__track {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    height: var(--hairline);
-  }
-
-  .progress-bar__fill {
+    background: var(--signal);
     transform: scaleX(0);
-    transform-origin: left center;
+    transform-origin: left;
   }
 
-  @media (width >= 48rem) {
-    .progress-bar {
-      display: none;
-    }
+  @media (width < 60rem) {
+    .progress-rail { display: none; }
+    .site-header { grid-template-columns: 1fr auto auto; gap: var(--space-4); }
+    .progress-bar__labels { display: grid; color: var(--chrome-muted); }
   }
 
-  /* Magnetic button */
+  @media (width < 38rem) {
+    .site-header { grid-template-columns: 1fr auto; gap: 0; }
+    .site-header__wordmark { font-size: 14px; gap: 8px; }
+    .progress-bar__labels { display: none; }
+    .nav-toggle { gap: 12px; }
+  }
+
+  @media (height < 32rem) and (orientation: landscape) {
+    .site-header { height: 56px; }
+  }
+
   .magnetic-button {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    min-height: 56px;
-    padding-inline: var(--space-4) var(--space-3);
-    border: var(--hairline) solid var(--hairline-soft);
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 58px;
+    padding-inline: 28px 22px;
+    border: 0;
     border-radius: 999px;
-    background: transparent;
-    color: inherit;
-    text-decoration: none;
+    background: var(--ink-light);
+    color: var(--bg-dark);
     cursor: pointer;
     touch-action: manipulation;
-    transition:
-      border-color var(--motion-s) var(--ease-reveal),
-      opacity var(--motion-xs) var(--ease-reveal);
-    will-change: transform;
+    transition: background var(--motion-s) var(--ease-reveal);
+  }
+
+  .magnetic-button__label {
+    font-family: var(--font-geist-sans), sans-serif;
+    font-weight: 590;
+    font-size: 12px;
+    letter-spacing: 0.09em;
   }
 
   .magnetic-button__mark {
-    width: var(--space-3);
-    height: var(--hairline);
-    background-color: currentColor;
-    transform: scaleX(0.5);
-    transform-origin: left center;
-    transition: transform var(--motion-s) var(--ease-reveal);
+    transition: translate var(--motion-s) var(--ease-reveal);
   }
+
+  .final-hero .magnetic-button__mark { rotate: -90deg; }
 
   .magnetic-button:focus-visible {
-    border-color: currentColor;
-  }
-
-  .magnetic-button:focus-visible .magnetic-button__mark {
-    transform: scaleX(1);
+    outline: 2px solid var(--ink-light);
   }
 
   @media (hover: hover) {
-    .magnetic-button:hover {
-      border-color: currentColor;
-    }
-
-    .magnetic-button:hover .magnetic-button__mark {
-      transform: scaleX(1);
-    }
+    .magnetic-button:hover { background: var(--signal); }
   }
 
-  .magnetic-button:active {
-    opacity: 0.72;
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .magnetic-button:hover .magnetic-button__mark { translate: 3px 3px; }
+    .final-hero .magnetic-button:hover .magnetic-button__mark { translate: 3px -3px; }
+  }
+
+  @media (width < 40rem), (height < 32rem) {
+    .magnetic-button { min-height: 50px; padding-inline: 21px 18px; gap: 22px; }
+    .magnetic-button__label { font-size: 11px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .nav-toggle__glyph::before,
-    .nav-toggle__glyph::after {
-      transition: none;
-    }
-
-    .nav-toggle:hover .nav-toggle__glyph:not(.nav-toggle__glyph--close)::after {
-      transform: none;
-    }
-
-    .magnetic-button__mark,
-    .magnetic-button:hover .magnetic-button__mark,
-    .magnetic-button:focus-visible .magnetic-button__mark {
-      opacity: 0.56;
-      transform: none;
-      transition: opacity var(--motion-s) var(--ease-reveal);
-    }
-
-    .magnetic-button:hover .magnetic-button__mark,
-    .magnetic-button:focus-visible .magnetic-button__mark {
-      opacity: 1;
-    }
+    .nav-toggle__glyph::before, .nav-toggle__glyph::after { transition: none; }
+    .nav-toggle:hover .nav-toggle__glyph:not(.nav-toggle__glyph--close)::after { transform: none; }
+    .progress-bar__track { display: none; }
   }
 }

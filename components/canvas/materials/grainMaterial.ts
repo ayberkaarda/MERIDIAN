@@ -9,7 +9,7 @@ export interface GrainQuality {
 }
 
 /** High tier only; mid/low skip the overlay and use the CSS `.scene-vignette`. */
-export const grainQuality: GrainQuality = { grain: 0.055, vignette: 0.55 };
+export const grainQuality: GrainQuality = { grain: 0.023, vignette: 0.35 };
 
 export function createGrainMaterial(quality: GrainQuality): ShaderMaterial {
   return new ShaderMaterial({

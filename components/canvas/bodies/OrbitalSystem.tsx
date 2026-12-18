@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   EdgesGeometry,
@@ -37,8 +37,8 @@ const SPEED_GAIN = 2.4;
 const SPEED_DAMPING = 1.6;
 const CORE_SPIN = 0.05;
 const LATTICE_SPIN = -0.03;
-const RING_OPACITY = 0.3;
-const LATTICE_OPACITY = 0.2;
+const RING_OPACITY = 0.66;
+const LATTICE_OPACITY = 0.42;
 /** Camera distances (world units) over which the system and its labels fade in. */
 const FADE_FAR = 110;
 const FADE_NEAR = 50;
@@ -74,7 +74,6 @@ export function OrbitalSystem() {
   const lattice = useRef<Group>(null);
   const coreMesh = useRef<Mesh>(null);
   const latticeLines = useRef<LineSegments>(null);
-  const ringLine = useRef<Object3D | null>(null);
   const spins = useRef<(Group | null)[]>([]);
   const formations = useRef<(Group | null)[]>([]);
   const formationState = useRef({
@@ -90,7 +89,7 @@ export function OrbitalSystem() {
 
   const coreMaterial = useMemo(() => createFacetMaterial('core'), []);
   const bodyMaterial = useMemo(() => createFacetMaterial('body'), []);
-  const ringMaterial = useMemo(() => createLineMaterial(), []);
+  const ringMaterials = useMemo(() => RINGS.map(() => createLineMaterial()), []);
   const latticeMaterial = useMemo(() => createLineMaterial(), []);
   const coreGeometry = useMemo(() => new IcosahedronGeometry(0.55, quality.coreDetail), [quality.coreDetail]);
   const latticeGeometry = useMemo(() => {
@@ -105,10 +104,10 @@ export function OrbitalSystem() {
     () => () => {
       coreMaterial.dispose();
       bodyMaterial.dispose();
-      ringMaterial.dispose();
+      ringMaterials.forEach((material) => material.dispose());
       latticeMaterial.dispose();
     },
-    [coreMaterial, bodyMaterial, ringMaterial, latticeMaterial],
+    [coreMaterial, bodyMaterial, ringMaterials, latticeMaterial],
   );
   useEffect(() => () => coreGeometry.dispose(), [coreGeometry]);
   useEffect(() => () => latticeGeometry.dispose(), [latticeGeometry]);
@@ -130,9 +129,6 @@ export function OrbitalSystem() {
     () => RINGS.map((_, index) => (anchor: Object3D | null) => { anchors.current[index] = anchor; }),
     [],
   );
-  const setRingLine = useCallback((line: Object3D | null) => {
-    ringLine.current = line;
-  }, []);
 
   useFrame(({ camera, size }, delta) => {
     const formation = formationState.current;
@@ -185,7 +181,7 @@ export function OrbitalSystem() {
     group.visible = fade > 0.001 && getScenePhase(state) === 'path';
     // Labels belong to the orbital pin only: hidden before it, faded out over its
     // last stretch and kept hidden through the timeline and technology sections.
-    const inOrbit = state.activeAct === 'transit' && (selected !== null || (state.orbitProgress > 0 && state.orbitProgress < 1));
+    const inOrbit = state.activeAct === 'transit' && (selected !== null || ((state.reducedMotion || state.orbitProgress > 0) && state.orbitProgress < 1));
     const labelExit = 1 - MathUtils.smoothstep(state.orbitProgress, LABEL_EXIT_START, 1);
     const labelApproach = MathUtils.smoothstep(LABEL_FAR - distance, 0, LABEL_FAR - LABEL_NEAR);
     const opacity = group.visible && inOrbit ? selected !== null ? 1 : labelApproach * labelExit : 0;
@@ -197,7 +193,11 @@ export function OrbitalSystem() {
     // Materials are shared, so fading one object of each kind fades them all.
     applyFade(coreMesh.current, fade);
     applyFade(spins.current[0]?.children[0], fade);
-    applyFade(ringLine.current, RING_OPACITY * fade);
+    ringMaterials.forEach((material, index) => {
+      const active = index === selected;
+      material.color.setHex(active ? 0xff844e : 0xa3d5ff);
+      material.opacity = fade * (selected === null ? RING_OPACITY : active ? 1 : 0.38);
+    });
     applyFade(latticeLines.current, LATTICE_OPACITY * fade);
 
     const reduced = state.reducedMotion || selected !== null;
@@ -253,11 +253,10 @@ export function OrbitalSystem() {
               segments={quality.ringSegments}
               bodyGeometry={bodyGeometry}
               bodyMaterial={bodyMaterial}
-              lineMaterial={ringMaterial}
+              lineMaterial={ringMaterials[index]!}
               spinRef={spinRefs[index] ?? (() => undefined)}
               formationRef={formationRefs[index] ?? (() => undefined)}
               anchorRef={anchorRefs[index] ?? (() => undefined)}
-              lineRef={index === 0 ? setRingLine : undefined}
             />
           ))}
         </group>

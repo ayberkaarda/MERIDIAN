@@ -1,11 +1,12 @@
 :root {
-  --bg-dark: #030303;
+  --bg-dark: #03060b;
   --bg-light: #f4f1ea;
-  --ink-light: #f4f1ea;
+  --ink-light: #f7f9fc;
   --ink-dark: #0a0a0a;
-  --muted: #8d8d8d;
+  --muted: #a6b2c2;
   --accent: #ff5a1f;
-  --cool: #a8c7ff;
+  --cool: #93cfff;
+  --signal: #ff7945;
   --space-1: 8px;
   --space-2: 16px;
   --space-3: 24px;
@@ -43,11 +44,9 @@
 
   /* Chrome layout */
   --gutter: var(--section-padding-inline);
-  --header-height: 64px;
-  --rail-length: 160px;
+  --header-height: 76px;
 
   /* Stacking order */
-  --z-rail: 30;
   --z-nav: 40;
   --z-overlay: 50;
   --z-preloader: 60;
@@ -56,6 +55,6 @@
 
 @media (width >= 48rem) {
   :root {
-    --header-height: 88px;
+    --header-height: clamp(80px, 10.5svh, 112px);
   }
 }

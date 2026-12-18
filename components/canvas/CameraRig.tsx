@@ -8,6 +8,7 @@ import { publishCraftLabelPoints, useMeridianStore } from '@/store';
 import {
   cameraPath,
   cameraPathPortrait,
+  departureFraming,
   getCraftCamera,
   getCraftInspectionCamera,
   getOrbitInspectionCamera,
@@ -28,16 +29,22 @@ export function CameraRig() {
   useEffect(() => () => setAnimating('inspection-camera', false), []);
   const pose = useRef(createCameraPose());
   const projected = useMemo(() => new Vector3(), []);
-  const portrait = useThree(({ size }) => size.width / Math.max(1, size.height) < PORTRAIT_ASPECT_THRESHOLD);
+  const { width, height } = useThree(({ size }) => size);
+  const aspect = width / Math.max(1, height);
+  const portrait = aspect < PORTRAIT_ASPECT_THRESHOLD;
+  const opening = useMemo(() => departureFraming(aspect), [aspect]);
   const craftOptions = useMemo(() => ({ portrait }), [portrait]);
-  const path = useMemo(() => (portrait ? cameraPathPortrait : cameraPath).filter((frame) => frame.at <= 2), [portrait]);
+  const path = useMemo(() => (portrait ? cameraPathPortrait : cameraPath).map((frame): typeof frame =>
+    frame.at === 0 ? { ...frame, position: [0, 0, opening.distance] } : frame,
+  ), [portrait, opening]);
   const first = path[0];
   const last = path[path.length - 1] ?? first;
   // Act I keeps its original 0..1 coordinates. Appended frames are Act II.
   const departureEnd = Math.min(1, last?.at ?? 1);
   const departureRange = useMemo(() => [first?.at ?? 0, departureEnd] as const, [first, departureEnd]);
-  const orbitalRange = useMemo(() => [departureEnd, last?.at ?? departureEnd] as const, [departureEnd, last]);
   const transitPose = path.find((frame) => frame.at > departureEnd)?.at ?? last?.at ?? 1;
+  const approachRange = useMemo(() => [departureEnd, transitPose] as const, [departureEnd, transitPose]);
+  const orbitalRange = useMemo(() => [transitPose, last?.at ?? transitPose] as const, [transitPose, last]);
   useFrame(({ camera }, delta) => {
     const inspection = inspectionRef.current;
     const state = useMeridianStore.getState();
@@ -51,10 +58,13 @@ export function CameraRig() {
       next = getCraftCamera(state.reducedMotion ? 0 : state.craftProgress, craftOptions);
     } else {
       const inDeparture = state.departureProgress < 1 && state.orbitProgress === 0;
-      let progress = inDeparture
-        ? first.at + (departureEnd - first.at) * state.departureProgress
-        : departureEnd + (last.at - departureEnd) * state.orbitProgress;
-      let range: readonly [number, number] = inDeparture ? departureRange : orbitalRange;
+      // The first viewport of the three-viewport orbital section brings
+      // the system into view. The other two move along the rings.
+      const approaching = state.orbitProgress < 1 / 3;
+      let range: readonly [number, number] = inDeparture ? departureRange : approaching ? approachRange : orbitalRange;
+      const fraction = inDeparture ? state.departureProgress
+        : approaching ? state.orbitProgress * 3 : (state.orbitProgress * 3 - 1) / 2;
+      let progress = range[0] + (range[1] - range[0]) * fraction;
       if (state.reducedMotion) {
         // Each act has one pose; scrolling within an act never moves the camera.
         progress = state.activeAct === 'departure' ? first.at
@@ -114,6 +124,8 @@ export function CameraRig() {
       }
     } else copyPose(inspection.current, target);
     setAnimating('inspection-camera', amount < 1);
+    // Use the position along the path before switching to the inspection pose.
+    const shift = phase === 'path' ? Math.max(0, 1 - next.at * 2) : 0;
     next = inspection.current;
     camera.position.set(...next.position);
     camera.lookAt(...next.target);
@@ -121,6 +133,13 @@ export function CameraRig() {
     if (camera instanceof PerspectiveCamera && camera.fov !== fov) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
+    }
+    if (camera instanceof PerspectiveCamera) {
+      if (shift > 0) {
+        camera.setViewOffset(width, height, (0.5 - opening.x) * width * shift, (0.5 - opening.y) * height * shift, width, height);
+      } else if (camera.view?.enabled) {
+        camera.clearViewOffset();
+      }
     }
     camera.updateMatrixWorld();
 

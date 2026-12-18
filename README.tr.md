@@ -1,64 +1,120 @@
+<div align="center">
+
 # MERIDIAN
 
-Kaydırmayla ilerleyen sinematik bir 3D yolculuk sunan, etkileşimli havacılık ve uzay konsept sitesi. Yörünge düzenlerini keşfedin ve uzay aracını animasyonlu kamera geçişleriyle inceleyin.
+**Dünya üzerinde gün doğumuyla başlayan, kaydırarak ilerlediğiniz bir 3B uzay yolculuğu. Üç yörünge düzenini keşfedin ve uzay aracının parçalarını yakından inceleyin.**
 
-[English README](README.md) · Ana dokümantasyon İngilizcedir.
+[English](README.md) | Türkçe
 
-![MERIDIAN masaüstü açılış ekranı](docs/screenshots/desktop-hero.png)
+[![CI](https://github.com/ayberkaarda/MERIDIAN/actions/workflows/ci.yml/badge.svg)](https://github.com/ayberkaarda/MERIDIAN/actions/workflows/ci.yml)
+[![Lisans MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Deneyim
+<img src="docs/screenshots/desktop-hero.png" alt="MERIDIAN masaüstü açılış ekranında Dünya üzerinde gün doğumu" width="900">
 
-- Kalkış, manifesto, yörünge sistemleri, zaman çizelgesi, teknoloji, uzay aracı, istatistikler, hikâyeler ve dönüş bölümleri boyunca kaydırın.
-- **ORBIT 01–03** seçenekleriyle yörünge düzenlerini ayrı ayrı inceleyin ve açıklamalarını okuyun.
-- **Radiator Array**, **Docking Ring** veya **Main Bus** ile uzay aracının parçalarına odaklanın. Kamera dışarıdan bir yay izler; seçili parçalar hafifçe ayrılır.
-- **Resume Journey**, bulunduğunuz kaydırma konumundaki tura döner. Aynı seçeneğe tekrar basmak da seçimi kaldırır.
-- Klavye veya dokunmatik ekranla kullanın. Azaltılmış hareket tercihi açıkken inceleme görünümleri mekânsal animasyon olmadan değişir.
+</div>
+
+> **İlk tur** · **Enter the Mission** ile yörünge sistemine geçin. **Orbit 02** seçeneğini inceleyin, ardından **Resume Journey** ile kaldığınız yerden devam edin.
+
+**Öne çıkanlar**
+
+- **Kesintisiz sahne** · Dünya, yörünge sistemi ve uzay aracı [tek bir canvas](components/canvas/SceneRoot.tsx) üzerinde çizilir. [Kamera rotası](components/canvas/cameraPath.ts) ekranın yönüne göre değişir.
+- **Dünya’nın aydınlatması** · [Dünya’nın yüzeyini çizen shader](shaders/planet.frag) yüzey ayrıntılarını, bulutları ve şehir ışıklarını birleştirir. Doku yüklenirken aynı sahneden alınan bir kare görünür.
+
+## Demo
+
+<img src="docs/screenshots/demo.webp" alt="Kamera uzay aracından kenetlenme halkasına ve radyatör panellerine yaklaşır, ardından ilk konumuna döner" width="900">
+
+Tarayıcı kaydında Arrival bölümündeki **Docking Ring** ve **Radiator Array** sırayla seçiliyor. **Resume Journey** ile kamera ilk konumuna dönüyor.
+
+## Özellikler
+
+- **Bölümler** · Üst çubuktan veya mobil menüden Departure, Transit, Arrival ve Return bölümlerine geçin.
+- **Yörünge sistemi** · **Orbit 01–03** seçeneklerinden birini seçip yörüngenin görevini okuyun.
+- **Uzay aracı** · **Radiator Array**, **Docking Ring** veya **Main Bus** ile bir parçaya odaklanın. Seçimi kaldırmak için aynı parçayı tekrar seçin.
+- **Erişilebilirlik** · Klavye veya dokunmatik ekran kullanın. Azaltılmış hareket açıkken kamera doğrudan seçilen konuma geçer.
+
+## Mimari
+
+```mermaid
+flowchart LR
+  Scroll["Kaydırma<br/>Lenis · GSAP"] --> State["Zustand"]
+  UI["İnceleme kontrolleri<br/>React"] --> State
+  State --> Camera["Kamera<br/>React Three Fiber"]
+  Camera --> Scene["3B sahne<br/>Three.js · GLSL"]
+  Camera --> Labels["Ekran etiketleri<br/>HTML · SVG"]
+```
+
+[Kaydırma kancaları](hooks/) [ortak durumu](store/) günceller. [Kamera denetleyicisi](components/canvas/CameraRig.tsx) etkin bölümü ve seçimi okur. Uzay aracının parçalarını ekran koordinatlarına dönüştürerek etiketlerin modeli takip etmesini sağlar.
 
 ## Ekran görüntüleri
 
-Gerçek tarayıcıdan alınan **1440 × 900** masaüstü ve **390 × 844** mobil görüntüler. Bunlar görünür ekran alanını gösterir; kaydırma ve seçim efektlerini uygulamayı çalıştırarak deneyebilirsiniz.
+Görüntüler Chromium’da masaüstü için **1440 × 900**, mobil için **390 × 844** ekran boyutunda alındı. Mobil görüntülerde 2× piksel yoğunluğu kullanıldı.
 
-### Masaüstü
+### Yörünge sistemi
 
-![Masaüstünde seçili yörünge düzeni](docs/screenshots/desktop-orbits.png)
+Turuncu çizgi **Orbit 02** yörüngesini gösterir. Diğer iki yörünge de karşılaştırma için görünür kalır.
+
+![Masaüstünde ikinci yörüngenin seçili olduğu yörünge sistemi](docs/screenshots/desktop-orbits.png)
+
+### Kenetlenme halkası
+
+Halka, uzay aracının ön kısmından hafifçe ayrılır. Bir çizgi seçili parçayı açıklamasına bağlar.
 
 ![Masaüstünde kenetlenme halkası incelemesi](docs/screenshots/desktop-spacecraft.png)
 
 ### Mobil
 
-<p>
-  <img src="docs/screenshots/mobile-hero.png" width="260" alt="MERIDIAN mobil açılış ekranı" />
-  <img src="docs/screenshots/mobile-orbits.png" width="260" alt="Mobilde seçili yörünge düzeni" />
+Soldan sağa açılış sahnesi, **Orbit 02** ve **Docking Ring** görünümleri.
+
+<p align="center">
+  <img src="docs/screenshots/mobile-hero.png" width="260" alt="MERIDIAN mobil açılış ekranında Dünya üzerinde gün doğumu" />
+  <img src="docs/screenshots/mobile-orbits.png" width="260" alt="Mobilde ikinci yörüngenin seçili olduğu yörünge sistemi" />
   <img src="docs/screenshots/mobile-spacecraft.png" width="260" alt="Mobilde kenetlenme halkası incelemesi" />
 </p>
 
-## Yerelde çalıştırma
+## Teknoloji yığını
 
-**Node.js 20.9 veya üzeri** ve `package.json` içinde sabitlenen **pnpm 12.8.1** sürümünü kullanın. Mevcut ön yüz için ortam değişkeni veya harici servis anahtarı gerekmez.
+| Bileşen | Dizin | Teknolojiler |
+| --- | --- | --- |
+| Uygulama | [`app/`](app/) | Next.js 16.5 App Router, React 19.3, TypeScript 6 |
+| 3D | [`components/canvas/`](components/canvas/) | Three.js r187, React Three Fiber, Drei, postprocessing |
+| Hareket | [`hooks/`](hooks/) | GSAP, Lenis, Framer Motion |
+| Durum ve stil | [`store/`](store/), [`styles/`](styles/) | Zustand, CSS, Tailwind CSS 4 |
+| Doğrulama | [`e2e/`](e2e/) | Playwright, axe-core, ESLint, Lighthouse CI |
+
+## Hızlı başlangıç
+
+**Node.js 26.15.1 LTS** ve **pnpm 12.30.1** kullanın. Ortam değişkeni veya API anahtarı gerekmez.
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
 [localhost:3000](http://localhost:3000) adresini açın.
 
-Üretim derlemesini çalıştırmak için:
+### Üretim derlemesi
 
 ```bash
 pnpm build
 pnpm start
 ```
 
-## Teknolojiler
+## Testleri çalıştırma
 
-| Alan | Araçlar |
-| --- | --- |
-| Uygulama | Next.js 16 App Router, React 19, TypeScript |
-| 3D | Three.js, React Three Fiber, Drei, postprocessing |
-| Hareket | GSAP, Lenis, Framer Motion |
-| Durum ve stil | Zustand, CSS, Tailwind CSS 4 |
-| Doğrulama | Playwright, axe-core, ESLint, Lighthouse CI |
+```bash
+pnpm lint
+pnpm typecheck
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+Playwright, masaüstü ve mobil görünümleri hem normal hem azaltılmış hareketle sınar. Gerektiğinde üretim sunucusunu başlatır. CI dışında açık bir sunucuyu da kullanabilir. Her yapılandırmada on bölüm olmak üzere toplam 40 görsel referans vardır. Karşılaştırmalarda tutarlılık için hareketli canvas gizlenir. Yukarıdaki görüntüler ise çalışan 3B sahneden alınmıştır.
+
+## CI
+
+- **[CI](.github/workflows/ci.yml)** · Pull request açıldığında ve `main` dalına kod gönderildiğinde lint, tip kontrolü ve üretim derlemesi çalışır.
+- **[Lighthouse CI](.github/workflows/lighthouse.yml)** · Pull request açıldığında mobil sayfa üç kez ölçülür ve sonuçlar [proje eşikleriyle](lighthouserc.json) karşılaştırılır.
 
 ## Proje yapısı
 
@@ -71,22 +127,12 @@ data/                   Metinler, inceleme açıklamaları ve içerik
 hooks/ lib/ store/      Ortak davranışlar ve uygulama durumu
 styles/ shaders/        Stiller ve shader kaynakları
 e2e/                    Tarayıcı testleri ve görsel referanslar
-docs/screenshots/       README masaüstü ve mobil görüntüleri
+public/textures/        Dünya haritaları, sabit kareler ve kaynaklar
+docs/screenshots/       Ekran görüntüleri ve hareketli demo
 ```
-
-## Kontroller
-
-```bash
-pnpm lint
-pnpm typecheck
-pnpm exec playwright install chromium
-pnpm test:e2e
-```
-
-Playwright dört yapılandırma kullanır: masaüstü, mobil ve ikisinin azaltılmış hareket sürümleri. Gerektiğinde üretim sunucusunu başlatır; CI dışında mevcut sunucuyu kullanabilir. Görsel referanslar her yapılandırmada on bölümü kapsar; bu regresyon görüntülerinde dinamik canvas gizlenir. README görüntüleri gerçek 3D sahneyi içerir.
-
-Son etkileşim doğrulamasında **44 kontrol geçti**, **4 beklenen atlama** oldu. Ayrıca **4 görsel proje / 40 bölüm referansı**, üretim derlemesi, lint ve TypeScript kontrolleri geçti. Bu sonuçlar doğrulanan sürüme aittir; değişikliklerden sonra komutları yeniden çalıştırın.
 
 ## Lisans
 
 [MIT](LICENSE) © 2026 Ayberk Arda. Üçüncü taraf bağımlılıklar kendi lisanslarını korur.
+
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) lisanslı Dünya haritaları [Solar System Scope](https://www.solarsystemscope.com/textures/) tarafından hazırlanmıştır. 3B sahne ve yedek görseller için yapılan uyarlamalar [doku bilgilerinde](public/textures/credits.txt) açıklanmıştır.

@@ -23,7 +23,7 @@ function Labels() {
           item.opacity = opacity;
         }
         if (!opacity) return;
-        const rightInset = state.orbitalViewport.width >= 768 ? 216 : 16;
+        const rightInset = state.orbitalViewport.width >= 768 ? 64 : 16;
         item.nextX = Math.round(Math.max(16, Math.min(state.orbitalViewport.width - rightInset - item.width, point.x)));
         item.nextY = Math.round(Math.max(160 + item.height / 2, Math.min(state.orbitalViewport.height - 24 - item.height / 2, point.y)));
       });
@@ -73,7 +73,7 @@ function Labels() {
     return () => { observer.disconnect(); unsubscribe(); };
   }, []);
   return <div ref={root} aria-hidden="true" style={{ position: 'fixed', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
-    {copy.orbitalSystem.labels.map((text) => <span key={text} data-orbit-label="" style={{ position: 'absolute', top: 0, left: 0, display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--font-geist-mono), monospace', fontSize: 'var(--font-meta-size, 11px)', letterSpacing: 'var(--font-meta-tracking, 0.12em)', textTransform: 'uppercase', lineHeight: 1, color: 'var(--muted)', whiteSpace: 'nowrap', opacity: 0, visibility: 'hidden', userSelect: 'none', willChange: 'transform' }}>
+    {copy.orbitalSystem.labels.map((text) => <span key={text} data-orbit-label="" style={{ position: 'absolute', top: 0, left: 0, display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--font-geist-mono), monospace', fontSize: 'var(--font-meta-size, 11px)', letterSpacing: 'var(--font-meta-tracking, 0.12em)', textTransform: 'uppercase', lineHeight: 1, color: 'var(--ink-light)', textShadow: '0 1px 4px var(--bg-dark)', whiteSpace: 'nowrap', opacity: 0, visibility: 'hidden', userSelect: 'none', willChange: 'transform' }}>
       <span style={{ display: 'block', width: 16, height: 1, background: 'currentColor', opacity: 0.6 }} />{text}
     </span>)}
   </div>;

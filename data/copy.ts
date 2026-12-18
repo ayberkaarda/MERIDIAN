@@ -10,7 +10,7 @@ export const copy = {
   brand: { name: 'MERIDIAN', descriptor: 'ORBITAL SYSTEMS', year: '2046', statement: 'BEYOND THE KNOWN.', lead: 'THE NEXT HORIZON IS HUMAN.' },
   metadata: { title: 'MERIDIAN — Orbital Systems', description: 'MERIDIAN is building the infrastructure for humanity\'s next chapter.' },
   preloader: { wordmark: 'MERIDIAN', status: 'INITIALIZING SYSTEM' },
-  hero: { headline: ['THE NEXT', 'HORIZON', 'IS HUMAN.'], metadata: ['MERIDIAN', 'ORBITAL SYSTEMS', '2046'], cta: { label: 'ENTER THE MISSION', href: '#transit' } },
+  hero: { headline: ['THE NEXT', 'HORIZON', 'IS HUMAN.'], metadata: ['ORBITAL SYSTEMS', '2046'], scroll: 'Scroll to explore', cta: { label: 'ENTER THE MISSION', href: '#transit' } },
   manifesto: { headline: ['WE WERE NEVER', 'MEANT TO STAY', 'IN ONE PLACE.'] },
   orbitalSystem: { heading: 'Orbital System', labels: ['ORBIT 01', 'ORBIT 02', 'ORBIT 03'] },
   timeline: { heading: 'Mission Timeline', metadataLabels: { distance: 'DISTANCE', crew: 'CREW', status: 'STATUS' } },

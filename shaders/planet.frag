@@ -1,85 +1,38 @@
-// Procedural planet surface. Requires noise.glsl to be prepended and the
-// TERRAIN_OCTAVES, CLOUD_OCTAVES and DOMAIN_WARP defines to be set.
-
+// Packed scalar fields: artificial lights, cloud density and surface brightness.
+uniform sampler2D uAtlas;
 uniform vec3 uLightDirection;
-uniform vec3 uLightColor;
-uniform vec3 uRimColor;
 uniform float uTime;
-uniform float uSaturation;
-// Overall surface gain (1 = hero); the closing act lowers it behind the type.
 uniform float uExposure;
 
-varying vec3 vObjectPosition;
+varying vec2 vUv;
 varying vec3 vWorldPosition;
 varying vec3 vWorldNormal;
 varying float vCameraDistance;
 
-const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
-
-vec3 rotateY(vec3 p, float angle) {
-  float c = cos(angle);
-  float s = sin(angle);
-  return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z);
-}
-
 void main() {
-  vec3 surface = normalize(vObjectPosition);
+  vec3 N = normalize(vWorldNormal);
+  vec3 V = normalize(cameraPosition - vWorldPosition);
+  float sun = dot(N, uLightDirection);
+  float light = smoothstep(-0.23, 0.41, sun);
+  float edge = 1.0 - max(0.0, dot(N, V));
 
-  // Terrain height field.
-  vec3 q = surface * 1.8;
-#if DOMAIN_WARP == 1
-  q += 0.55 * vec3(fbm(q + vec3(1.7, 9.2, 3.1), 3));
-#endif
-  float height = fbm(q, TERRAIN_OCTAVES);
+  vec3 fields = texture2D(uAtlas, vUv).rgb;
+  vec2 wind = vec2(-uTime * 0.00012, 0.0);
+  float clouds = texture2D(uAtlas, vUv + wind).g;
+  float shadow = texture2D(uAtlas, vUv + wind + vec2(-0.0008, 0.001)).g;
+  float cloudLight = clamp(clouds * 1.6 - shadow * 0.48, 0.0, 1.0);
 
-  float latitude = abs(surface.y);
-  float landMask = smoothstep(0.5, 0.56, height);
-  float relief = smoothstep(0.56, 0.78, height);
+  vec3 ground = vec3(0.007, 0.045, 0.12) + vec3(0.35, 0.36, 0.32) * fields.b;
+  ground *= 1.0 - 0.68 * shadow;
+  vec3 day = mix(ground, vec3(1.2, 1.32, 1.45), cloudLight);
+  vec3 night = vec3(0.0006, 0.001, 0.002) + vec3(0.006, 0.011, 0.021) * (cloudLight + fields.b);
+  vec3 color = mix(night, day, light * (0.38 + max(0.0, sun) * 1.42));
+  float city = smoothstep(0.1, 1.0, fields.r) * (1.0 - 0.72 * clouds);
+  color += vec3(1.5, 0.69, 0.27) * city * (1.0 - smoothstep(-0.26, 0.16, sun));
 
-  vec3 ocean = mix(vec3(0.030, 0.036, 0.042), vec3(0.055, 0.060, 0.064), smoothstep(0.3, 0.5, height));
-  vec3 land = mix(vec3(0.150, 0.142, 0.132), vec3(0.380, 0.372, 0.360), relief);
-  vec3 albedo = mix(ocean, land, landMask);
-
-  // Polar caps, broken up by the height field so the edge is not a ring.
-  float ice = smoothstep(0.78, 0.9, latitude + (height - 0.5) * 0.35);
-  albedo = mix(albedo, vec3(0.62, 0.62, 0.61), ice);
-
-#if CLOUD_OCTAVES > 0
-  vec3 cloudPoint = rotateY(surface, uTime * 0.006) * 2.6 + vec3(0.0, 4.0, 0.0);
-  float cloud = smoothstep(0.52, 0.78, fbm(cloudPoint, CLOUD_OCTAVES));
-  cloud *= 1.0 - ice * 0.6;
-  albedo = mix(albedo, vec3(0.58, 0.58, 0.57), cloud * 0.55);
-#else
-  float cloud = 0.0;
-#endif
-
-  vec3 normal = normalize(vWorldNormal);
-  vec3 viewDirection = normalize(cameraPosition - vWorldPosition);
-  vec3 lightDirection = normalize(uLightDirection);
-  float facing = dot(normal, lightDirection);
-
-  // Soft terminator: a narrow wrap keeps the night side close to black.
-  float diffuse = smoothstep(-0.06, 0.9, facing) * clamp(facing + 0.06, 0.0, 1.0);
-
-  // Restrained sun glint on open water only.
-  vec3 halfVector = normalize(lightDirection + viewDirection);
-  float glint = pow(max(dot(normal, halfVector), 0.0), 48.0) * (1.0 - landMask) * (1.0 - cloud) * 0.18;
-
-  // Thin atmospheric rim, strongest on the lit limb.
-  float fresnel = pow(1.0 - max(dot(normal, viewDirection), 0.0), 4.0);
-  float rim = fresnel * smoothstep(-0.25, 0.55, facing);
-
-  // A trace of earthshine keeps the night side a discernible disc, not a hole.
-  vec3 color = albedo * (diffuse * uLightColor + 0.012) + glint * uLightColor + rim * uRimColor * 0.55;
-
-  // Heavy desaturation keeps the body documentary rather than illustrative.
-  color = mix(vec3(dot(color, LUMA)), color, uSaturation);
-
-  // At departure distances the body reads as a faint point, not a lit disc.
-  color *= mix(1.0, 0.72, smoothstep(24.0, 320.0, vCameraDistance));
-
+  float air = pow(edge, 3.2) * smoothstep(-0.38, 0.4, sun);
+  color += vec3(0.038, 0.25, 0.69) * air;
+  color *= 1.0 - 0.7 * smoothstep(24.0, 180.0, vCameraDistance);
   gl_FragColor = vec4(color * uExposure, 1.0);
-
-  #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }

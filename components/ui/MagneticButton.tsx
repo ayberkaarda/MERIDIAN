@@ -16,8 +16,10 @@ export function MagneticButton({ children, href, onClick, className }: MagneticB
   const classes = className ? `magnetic-button ${className}` : "magnetic-button";
   const content = (
     <>
-      <span className="magnetic-button__label type-meta">{children}</span>
-      <span aria-hidden="true" className="magnetic-button__mark" />
+      <span className="magnetic-button__label">{children}</span>
+      <svg aria-hidden="true" className="magnetic-button__mark" width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M3 3 16 16M4 16h12V4" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
     </>
   );
 

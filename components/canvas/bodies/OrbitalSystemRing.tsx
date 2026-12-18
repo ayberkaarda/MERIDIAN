@@ -38,8 +38,6 @@ interface OrbitalSystemRingProps {
   formationRef: (group: Group | null) => void;
   /** Receives the label anchor on the ring; the parent projects it to place the label. */
   anchorRef: (anchor: Object3D | null) => void;
-  /** Optionally receives the ring line, which carries the shared hairline material. */
-  lineRef?: (line: Object3D | null) => void;
 }
 
 /** Small deterministic PRNG so the belt layout is identical on every load and tier. */
@@ -76,7 +74,6 @@ export function OrbitalSystemRing({
   spinRef,
   formationRef,
   anchorRef,
-  lineRef,
 }: OrbitalSystemRingProps) {
   const bodies = useRef<InstancedMesh>(null);
   const loop = useMemo(() => createRingGeometry(ring.radius, segments), [ring.radius, segments]);
@@ -116,7 +113,7 @@ export function OrbitalSystemRing({
   return (
     <group ref={formationRef}>
     <group rotation={[ring.inclination[0], ring.inclination[1], ring.inclination[2]]}>
-      <lineLoop ref={lineRef} geometry={loop} material={lineMaterial} />
+      <lineLoop geometry={loop} material={lineMaterial} />
       <group ref={spinRef}>
         <instancedMesh
           key={bodyCount}

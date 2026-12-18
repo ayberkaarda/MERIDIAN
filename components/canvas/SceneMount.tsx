@@ -20,6 +20,7 @@ export function SceneMount() {
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
   return (
     <>
+      <div className="star-field" aria-hidden="true" />
       <CanvasErrorBoundary><SceneRoot /></CanvasErrorBoundary>
       {mounted && tier !== 'high' ? <div className="scene-vignette" aria-hidden="true" /> : null}
       <OrbitalLabelOverlay />

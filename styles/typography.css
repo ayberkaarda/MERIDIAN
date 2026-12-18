@@ -63,6 +63,23 @@
     will-change: transform, opacity;
   }
 
+  :is(.chapter-label, .orbital__act, .craft__act, .timeline__heading, .stats__heading,
+    .tech__heading, .stories__heading, .final-hero__kicker) {
+    display: flex;
+    align-items: center;
+    gap: 1.2em;
+  }
+
+  :is(.chapter-label, .orbital__act, .craft__act, .timeline__heading, .stats__heading,
+    .tech__heading, .stories__heading, .final-hero__kicker)::before {
+    content: "";
+    display: inline-block;
+    width: 21px;
+    height: 1em;
+    transform: skewX(-26deg);
+    background: repeating-linear-gradient(to right, var(--signal) 0 4px, transparent 4px 8px);
+  }
+
   /* Mono metadata */
   .mono-meta {
     margin: 0;

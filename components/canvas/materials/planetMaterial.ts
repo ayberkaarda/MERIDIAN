@@ -1,52 +1,31 @@
-import { AdditiveBlending, BackSide, Color, ShaderMaterial, Vector3 } from 'three';
+import { AdditiveBlending, ShaderMaterial, Vector3 } from 'three';
 import type { DeviceTier } from '@/lib/tiers';
-import noise from '@/shaders/noise.glsl';
 import planetVertex from '@/shaders/planet.vert';
 import planetFragment from '@/shaders/planet.frag';
 import atmosphereVertex from '@/shaders/atmosphere.vert';
 import atmosphereFragment from '@/shaders/atmosphere.frag';
 
-export interface PlanetQuality {
-  widthSegments: number;
-  heightSegments: number;
-  terrainOctaves: number;
-  cloudOctaves: number;
-  domainWarp: boolean;
-  atmosphere: boolean;
-}
-
-// Shading is per-fragment, so geometry only has to keep the silhouette round;
-// the shader budget (octaves, warp, clouds) is what scales with the tier.
-export const planetQuality: Record<DeviceTier, PlanetQuality> = {
-  high: { widthSegments: 128, heightSegments: 96, terrainOctaves: 6, cloudOctaves: 4, domainWarp: true, atmosphere: true },
-  mid: { widthSegments: 96, heightSegments: 64, terrainOctaves: 5, cloudOctaves: 3, domainWarp: false, atmosphere: true },
-  low: { widthSegments: 64, heightSegments: 40, terrainOctaves: 4, cloudOctaves: 0, domainWarp: false, atmosphere: false },
+export const planetQuality: Record<DeviceTier, [number, number]> = {
+  high: [224, 160],
+  mid: [160, 112],
+  low: [128, 96],
 };
 
-/** Key light comes from the right and slightly in front: the limb facing the headline stays dark. */
-export const PLANET_LIGHT_DIRECTION = new Vector3(1, 0.32, 0.38).normalize();
-const LIGHT_COLOR = new Color(1, 0.975, 0.95);
-const RIM_COLOR = new Color(0.64, 0.68, 0.73);
-export const ATMOSPHERE_SCALE = 1.035;
-export const ATMOSPHERE_INTENSITY = 0.32;
+// The light grazes the upper left limb, leaving the cities on the near side in twilight.
+export const PLANET_LIGHT_DIRECTION = new Vector3(-0.58, 0.815, -0.62).normalize();
+export const ATMOSPHERE_SCALE = 1.32;
 
-export function createPlanetMaterial(quality: PlanetQuality): ShaderMaterial {
+export function createPlanetMaterial(): ShaderMaterial {
   return new ShaderMaterial({
     vertexShader: planetVertex,
-    fragmentShader: `${noise}\n${planetFragment}`,
-    defines: {
-      TERRAIN_OCTAVES: quality.terrainOctaves,
-      CLOUD_OCTAVES: quality.cloudOctaves,
-      DOMAIN_WARP: quality.domainWarp ? 1 : 0,
-    },
+    fragmentShader: planetFragment,
     uniforms: {
-      uLightDirection: { value: PLANET_LIGHT_DIRECTION.clone() },
-      uLightColor: { value: LIGHT_COLOR.clone() },
-      uRimColor: { value: RIM_COLOR.clone() },
+      uAtlas: { value: null },
+      uLightDirection: { value: PLANET_LIGHT_DIRECTION },
       uTime: { value: 0 },
-      uSaturation: { value: 0.18 },
       uExposure: { value: 1 },
     },
+    toneMapped: false,
   });
 }
 
@@ -55,15 +34,29 @@ export function createAtmosphereMaterial(): ShaderMaterial {
     vertexShader: atmosphereVertex,
     fragmentShader: atmosphereFragment,
     uniforms: {
-      uLightDirection: { value: PLANET_LIGHT_DIRECTION.clone() },
-      uRimColor: { value: RIM_COLOR.clone() },
-      // |dot(n, v)| on the shell where the body's silhouette sits (orthographic approximation).
-      uEdge: { value: Math.sqrt(1 - 1 / (ATMOSPHERE_SCALE * ATMOSPHERE_SCALE)) },
-      uIntensity: { value: ATMOSPHERE_INTENSITY },
+      uLightDirection: { value: PLANET_LIGHT_DIRECTION },
+      uIntensity: { value: 1 },
+      uTime: { value: 0 },
+      uScreenHeight: { value: 900 },
+      uShowOrbit: { value: 0 },
     },
-    side: BackSide,
     blending: AdditiveBlending,
     transparent: true,
+    premultipliedAlpha: true,
+    toneMapped: false,
     depthWrite: false,
   });
+}
+
+export function updatePlanetShading(
+  surface: ShaderMaterial, atmosphere: ShaderMaterial, step: number, returning: boolean, height: number,
+) {
+  const { uExposure, uTime } = surface.uniforms;
+  const { uIntensity, uShowOrbit, uScreenHeight, uTime: orbitTime } = atmosphere.uniforms;
+  if (uExposure) uExposure.value = returning ? 0.16 : 1;
+  if (uIntensity) uIntensity.value = returning ? 0.12 : 1;
+  if (uShowOrbit) uShowOrbit.value = returning ? 0 : 1;
+  if (uScreenHeight) uScreenHeight.value = height;
+  if (uTime) uTime.value += step;
+  if (orbitTime) orbitTime.value += step;
 }

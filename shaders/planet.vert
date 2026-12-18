@@ -1,10 +1,10 @@
-varying vec3 vObjectPosition;
+varying vec2 vUv;
 varying vec3 vWorldPosition;
 varying vec3 vWorldNormal;
 varying float vCameraDistance;
 
 void main() {
-  vObjectPosition = position;
+  vUv = uv;
   vec4 worldPosition = modelMatrix * vec4(position, 1.0);
   vWorldPosition = worldPosition.xyz;
   // The body is uniformly scaled, so the model matrix is safe for normals.

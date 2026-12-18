@@ -26,6 +26,7 @@ test('axe reports no WCAG 2 A/AA violations in dark and light themes', async ({ 
 test('headings follow one unskipped hierarchy and controls have visible keyboard focus', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-preloader', 'complete', { timeout: 15_000 });
   const headingLevels = await page.locator('h1,h2,h3,h4,h5,h6').evaluateAll((items) => items.map((item) => Number(item.tagName.slice(1))));
   expect(headingLevels.filter((level) => level === 1)).toHaveLength(1);
   for (let index = 1; index < headingLevels.length; index += 1) {
@@ -39,16 +40,23 @@ test('headings follow one unskipped hierarchy and controls have visible keyboard
   let reached = 0;
   for (let index = 0; index < focusableCount + 1; index += 1) {
     await page.keyboard.press('Tab');
-    const item = page.locator(':focus');
-    if (await item.count() === 0 || await item.evaluate((element) => element === document.body)) break;
-    if (await item.isVisible() && await item.isEnabled()) {
+    // Focus may move between calls when the page scrolls or the tab order ends.
+    const item = await page.evaluate(() => {
+      const element = document.activeElement;
+      if (!element || element === document.body) return null;
+      const style = getComputedStyle(element);
+      return {
+        html: element.outerHTML.slice(0, 100),
+        visible: element.checkVisibility({ visibilityProperty: true }),
+        enabled: !element.matches(':disabled, [aria-disabled="true"]'),
+        indicator: (style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) > 0) ||
+          (style.boxShadow !== 'none' && element.matches(':focus-visible')),
+      };
+    });
+    if (!item) break;
+    if (item.visible && item.enabled) {
       reached += 1;
-      const visibleFocus = await item.evaluate((element) => {
-        const style = getComputedStyle(element);
-        return style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) > 0 ||
-          (style.boxShadow !== 'none' && element.matches(':focus-visible'));
-      });
-      expect(visibleFocus, `Missing visible focus indicator on ${await item.evaluate((element) => element.outerHTML.slice(0, 100))}`).toBe(true);
+      expect(item.indicator, `Missing visible focus indicator on ${item.html}`).toBe(true);
     }
   }
   expect(reached).toBeGreaterThan(10);

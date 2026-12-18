@@ -27,11 +27,12 @@ export function OrbitScrollBridge() {
           useMeridianStore.getState().setOrbitProgress(0);
           return;
         }
-        // DOM owns pinning; this trigger only reads the same 200vh interval.
+        // Fly in as the section enters, so direct links already show the
+        // orbital system when the two-viewport inspection begins.
         trigger = ScrollTrigger.create({
           trigger: element,
-          start: 'top top',
-          end: () => reduced ? `+=${Math.max(1, element?.offsetHeight ?? 1)}` : `+=${window.innerHeight * 2}`,
+          start: reduced ? 'top top' : 'top bottom',
+          end: () => reduced ? `+=${Math.max(1, element?.offsetHeight ?? 1)}` : 'bottom bottom',
           invalidateOnRefresh: true,
           onUpdate: publish,
           onRefresh: publish,

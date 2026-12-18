@@ -45,6 +45,8 @@
     color: var(--theme-muted);
   }
 
+  .stats__index { color: var(--theme-signal); }
+
   .stats__value {
     margin: 0;
   }
@@ -86,7 +88,6 @@
       column-gap: var(--space-8);
       min-height: 100svh;
       align-content: center;
-      padding-inline-end: calc(var(--gutter) + var(--space-16));
     }
 
     .stats__list {
@@ -110,7 +111,6 @@
   @media (48rem <= width < 64rem) {
     .stats__stage {
       grid-template-columns: minmax(0, 1fr);
-      padding-inline-end: calc(var(--gutter) + 9rem);
     }
 
     .stats__list {

@@ -69,7 +69,7 @@ export function SceneRoot() {
       frameloop: 'never',
       dpr: [minimumDpr, maximumDpr],
       camera: { position: [0, 0, 8], fov: 45, near: 0.1, far: 1000 },
-      gl: { alpha: true, antialias: false },
+      gl: { alpha: true, antialias: true },
       size,
     }).then(() => {
       if (!disposed) root.render(<SceneErrorBoundary onError={setError}><SceneContents /></SceneErrorBoundary>);

@@ -23,10 +23,12 @@
   --theme-mix: 0;
   /* Darker grey for the light pole: #8d8d8d on #f4f1ea would fall below 4.5:1. */
   --muted-on-light: #5e5b56;
+  --signal-on-light: #a63d19;
   --theme-mix-percent: calc(var(--theme-mix) * 100%);
   --theme-bg: color-mix(in srgb, var(--bg-light) var(--theme-mix-percent), var(--bg-dark));
   --theme-ink: color-mix(in srgb, var(--ink-dark) var(--theme-mix-percent), var(--ink-light));
   --theme-muted: color-mix(in srgb, var(--muted-on-light) var(--theme-mix-percent), var(--muted));
+  --theme-signal: color-mix(in srgb, var(--signal-on-light) var(--theme-mix-percent), var(--signal));
 }
 
 :root[data-theme="light"] {

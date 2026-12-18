@@ -1,3 +1,13 @@
+.star-field {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    url('/textures/stars.png') center / 1240px auto repeat,
+    radial-gradient(ellipse at 76% 30%, #0e1d32 0%, transparent 65%);
+  opacity: calc(0.62 * (1 - var(--theme-mix)));
+}
+
 /*
  * Static vignette for mid/low tiers, where the WebGL grain/vignette overlay is
  * not drawn. Approximates grain.frag: smoothstep(0.45, 1.1) on the normalised

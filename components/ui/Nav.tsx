@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { NavOverlay as OverlayComponent } from "@/components/providers/NavOverlay";
+import { MeridianMark } from "./MeridianMark";
+import { ProgressRail } from "./ProgressRail";
 import { acts, copy } from "@/data/copy";
 import { scheduleIdle } from "@/lib/scheduleIdle";
 import { motionCssVars } from "./motion-presets";
@@ -37,8 +39,10 @@ export function Nav() {
     <>
       <header className="site-header" style={motionCssVars}>
         <a href={acts[0].href} className="site-header__wordmark">
+          <MeridianMark />
           {copy.brand.name}
         </a>
+        <ProgressRail />
         <button
           ref={triggerRef}
           type="button"

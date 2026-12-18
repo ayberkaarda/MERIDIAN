@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { motionConditions, readConditions } from '@/components/typography/motionQueries';
 import { motionCssVars } from '@/components/ui/motion-presets';
 import { copy } from '@/data/copy';
+import { craftInspections } from '@/data/inspections';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 import { durations, easings } from '@/lib/motion';
 import { useMeridianStore, type CraftLabelPoint, type MeridianStore } from '@/store';
@@ -125,7 +126,7 @@ export function SpacecraftChoreography({ children }: SpacecraftChoreographyProps
       // a hold, while it is on screen.
       const onStage = reduced
         ? stageTop < geometry.viewportHeight && stageTop + geometry.stageHeight > 0
-        : Math.abs(stageTop) < 1 && progress > 0 && progress < 1;
+        : Math.abs(stageTop) < 1 && (progress > 0 || state.selectedCraftPart !== null) && progress < 1;
 
       if (!reduced) {
         LABEL_CUES.forEach((cue, index) => speak(index, progress >= cue));
@@ -140,8 +141,9 @@ export function SpacecraftChoreography({ children }: SpacecraftChoreographyProps
         const dot = dots[index];
         if (!memo || !line || !dot || !label) return;
         const cue = LABEL_CUES[index] ?? 0;
-        const draw = reduced ? 1 : clamp01((progress - cue) / DRAW_SPAN);
-        const shown = onStage && Boolean(point?.visible) && draw > 0;
+        const selected = state.selectedCraftPart === craftInspections[index]?.id;
+        const draw = reduced || selected ? 1 : clamp01((progress - cue) / DRAW_SPAN);
+        const shown = onStage && Boolean(point?.visible) && draw > 0 && (state.selectedCraftPart === null || selected);
         if (shown !== memo.shown) {
           memo.shown = shown;
           leader.style.opacity = shown ? '1' : '0';

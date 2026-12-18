@@ -1,0 +1,10 @@
+Earth — MERIDIAN
+
+Day, night and cloud maps by Solar System Scope
+https://www.solarsystemscope.com/textures/
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+The Earth atlases combine the night lights, cloud cover and daytime surface
+brightness as scalar channels, resampled and compressed as WebP. The scene
+applies its own illumination, atmosphere and color grading.

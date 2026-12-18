@@ -20,15 +20,14 @@ export interface CraftQuality {
   physical: boolean;
 }
 
-// Facets are part of the look (flat shading), so even high stays low-poly; the
-// low tier drops to hexagonal hulls, a coarse ring and the cheaper BRDF.
+// Preserve round silhouettes at close range, even on smaller screens.
 export const craftQuality: Record<DeviceTier, CraftQuality> = {
-  high: { radialSegments: 12, ringSegments: [32, 8], details: true, physical: true },
-  mid: { radialSegments: 10, ringSegments: [24, 6], details: true, physical: true },
-  low: { radialSegments: 6, ringSegments: [16, 4], details: false, physical: false },
+  high: { radialSegments: 48, ringSegments: [64, 12], details: true, physical: true },
+  mid: { radialSegments: 32, ringSegments: [48, 8], details: true, physical: true },
+  low: { radialSegments: 24, ringSegments: [32, 6], details: false, physical: false },
 };
 
-export type CraftFinish = 'hull' | 'radiator' | 'dark';
+export type CraftFinish = 'hull' | 'radiator' | 'dark' | 'insulation';
 
 interface FinishDefinition {
   color: string;
@@ -39,17 +38,18 @@ interface FinishDefinition {
   anisotropyRotation: number;
 }
 
-/** Neutral, desaturated finishes: a graphite hull, pale bone radiators, dark nozzle and collar. */
+/** Pale ceramic hull, indigo panels, steel fittings and copper insulation. */
 const FINISHES: Record<CraftFinish, FinishDefinition> = {
-  hull: { color: '#7f7e7a', roughness: 0.64, metalness: 0.22, anisotropy: 0.22, anisotropyRotation: 0 },
-  radiator: { color: '#c8c5be', roughness: 0.56, metalness: 0.08, anisotropy: 0.32, anisotropyRotation: Math.PI / 2 },
-  dark: { color: '#2b2b2a', roughness: 0.72, metalness: 0.3, anisotropy: 0.12, anisotropyRotation: 0 },
+  hull: { color: '#adbacc', roughness: 0.64, metalness: 0.22, anisotropy: 0.22, anisotropyRotation: 0 },
+  radiator: { color: '#274788', roughness: 0.34, metalness: 0.26, anisotropy: 0.32, anisotropyRotation: Math.PI / 2 },
+  insulation: { color: '#f58a39', roughness: 0.44, metalness: 0.42, anisotropy: 0.25, anisotropyRotation: 0 },
+  dark: { color: '#22344b', roughness: 0.36, metalness: 0.58, anisotropy: 0.12, anisotropyRotation: 0 },
 };
 
 /** Key: neutral white from above the docking end, on the camera side of the sweep. */
 export const CRAFT_KEY = { color: new Color('#f3efe8'), intensity: 2.8, position: [-6, 7, 5] as const };
 /** Fill: cool and low, from the opposite flank (--cool, desaturated). */
-export const CRAFT_FILL = { color: new Color('#a9bbd8'), intensity: 0.45, position: [6, -3, 3] as const };
+export const CRAFT_FILL = { color: new Color('#8dbfff'), intensity: 0.86, position: [6, -3, 3] as const };
 /** Rim: strong and from behind the radiator plane, so the mid sweep reads as a backlit silhouette. */
 export const CRAFT_RIM = { color: new Color('#ffffff'), intensity: 3.6, position: [1.5, 3, -8] as const };
 
@@ -62,14 +62,14 @@ export const CRAFT_RIM = { color: new Color('#ffffff'), intensity: 3.6, position
  */
 const craftUniforms = {
   uRimDirection: { value: new Vector3(0, 0, -1) },
-  uRimColor: { value: new Color('#e6ebf2') },
+  uRimColor: { value: new Color('#92c9ff') },
   uRimStrength: { value: 0.5 },
   uWash: { value: 0 },
   /** --bg-light in display space: compared against the final output colour. */
   uWashColor: { value: new Vector3(0xf4 / 255, 0xf1 / 255, 0xea / 255) },
 };
 
-const RIM_STRENGTH = 0.5;
+const RIM_STRENGTH = 0.72;
 const rimWorldDirection = new Vector3();
 
 /**
@@ -95,7 +95,22 @@ const RIM_CHUNK = /* glsl */ `
 const WASH_CHUNK = /* glsl */ `#include <colorspace_fragment>
   gl_FragColor.rgb = mix(gl_FragColor.rgb, uWashColor, uWash);`;
 
-function extendCraftShader(shader: WebGLProgramParametersWithUniforms): void {
+// Filter the radiator seams over a pixel so they remain stable edge-on.
+const PANEL_CHUNK = /* glsl */ `
+  vec2 cells = vPanel * vec2(3.0, 12.0);
+  vec2 widthPx = max(fwidth(cells), vec2(0.0001));
+  vec2 dist = abs(fract(cells + 0.5) - 0.5);
+  vec2 seam = 1.0 - smoothstep(vec2(0.009), vec2(0.014) + widthPx, dist);
+  seam *= 1.0 - smoothstep(0.25, 0.65, widthPx);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.44, 0.57, 0.77), 0.48 * max(seam.x, seam.y));`;
+
+function extendCraftShader(shader: WebGLProgramParametersWithUniforms, finish: CraftFinish): void {
+  if (finish === 'radiator') {
+    shader.vertexShader = 'varying vec2 vPanel;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\n vPanel = uv;'
+    );
+    shader.fragmentShader = 'varying vec2 vPanel;\n' + shader.fragmentShader.replace('#include <map_fragment>', PANEL_CHUNK);
+  }
   Object.assign(shader.uniforms, craftUniforms);
   shader.fragmentShader = shader.fragmentShader
     .replace(
@@ -106,14 +121,13 @@ function extendCraftShader(shader: WebGLProgramParametersWithUniforms): void {
     .replace('#include <colorspace_fragment>', WASH_CHUNK);
 }
 
-/** Matte craft material: flat-shaded facets, subtle anisotropy above the low tier. */
+/** Matte craft material: smooth curved surfaces, subtle anisotropy above the low tier. */
 export function createCraftMaterial(finish: CraftFinish, quality: CraftQuality): MeshStandardMaterial {
   const definition = FINISHES[finish];
   const shared = {
     color: new Color(definition.color),
     roughness: definition.roughness,
     metalness: definition.metalness,
-    flatShading: true,
     // The open engine bell is seen from inside on the aft half of the sweep.
     ...(finish === 'dark' ? { side: DoubleSide } : {}),
   };
@@ -124,7 +138,7 @@ export function createCraftMaterial(finish: CraftFinish, quality: CraftQuality):
         anisotropyRotation: definition.anisotropyRotation,
       })
     : new MeshStandardMaterial(shared);
-  material.onBeforeCompile = extendCraftShader;
-  material.customProgramCacheKey = () => 'meridian-craft';
+  material.onBeforeCompile = (shader) => extendCraftShader(shader, finish);
+  material.customProgramCacheKey = () => `meridian-craft-${finish}`;
   return material;
 }

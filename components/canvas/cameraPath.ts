@@ -13,13 +13,9 @@ export const ORBITAL_CORE_POSITION: readonly [number, number, number] = [60, -10
 
 /*
  * Act I camera path. `at` is departureProgress (0..1 over the first 150vh).
- * The planet sits at the world origin with radius 1; the camera looks past it
- * so the body lands off-centre (right of the headline on landscape screens).
+ * The planet sits at the origin. The opening uses a shifted projection so
+ * the circular limb keeps its shape at the edge of a widescreen display.
  *
- * Screen placement was solved per keyframe from distance d, fov and a 16:9
- * frame: target offset = -(screen fraction) * tan(fov / 2) * aspect * d.
- *
- *   at 0.0  Hero       d = 4.2   body fills ~80% of the height, right half of the frame
  *   at 0.5  Departure  d = 16    a small body drifting to the upper right
  *   at 1.0  Manifesto  d = 480   a faint point of light (~4px radius at 1080p)
  *
@@ -32,7 +28,7 @@ export const ORBITAL_CORE_POSITION: readonly [number, number, number] = [60, -10
  * The first Act II frame (arrival) is also the static Act II pose under reduced motion.
  */
 export const cameraPath: CameraKeyframe[] = [
-  { at: 0, position: [0, 0.1, 4.2], target: [-1.1, 0.2, 0], fov: 35 },
+  { at: 0, position: [0, 0, 2.3], target: [0, 0, 0], fov: 35 },
   { at: 0.5, position: [0, 0.6, 16], target: [-4.0, -0.9, 0], fov: 35 },
   { at: 1, position: [0, 12, 480], target: [-126, -42, 0], fov: 30 },
   // Core +0.25 of the half-width right of centre, viewed from slightly above the ring plane.
@@ -51,7 +47,7 @@ export const cameraPath: CameraKeyframe[] = [
  * (core +0.22 of the half-height above centre), leaving the lower half to type.
  */
 export const cameraPathPortrait: CameraKeyframe[] = [
-  { at: 0, position: [0, 0, 6.5], target: [-0.3, -0.72, 0], fov: 35 },
+  { at: 0, position: [0, 0, 4.5], target: [0, 0, 0], fov: 35 },
   { at: 0.5, position: [0, 0.4, 18], target: [-0.65, -2.15, 0], fov: 35 },
   { at: 1, position: [0, 8, 480], target: [-17.7, -62.7, 0], fov: 30 },
   // d = 24: the outer ring spans roughly the screen width.
@@ -62,6 +58,19 @@ export const cameraPathPortrait: CameraKeyframe[] = [
 
 /** Aspect below which the portrait path should be used. */
 export const PORTRAIT_ASPECT_THRESHOLD = 0.9;
+
+// Project a unit sphere to a prescribed screen radius. Only the first frame
+// changes on resize, so the camera still arrives at the same orbital system.
+export function departureFraming(aspect: number) {
+  const portrait = aspect < PORTRAIT_ASPECT_THRESHOLD;
+  const radius = portrait ? Math.min(0.38, 0.78 * aspect) : Math.min(1.05, Math.max(0.46, aspect * 0.465));
+  const distance = Math.hypot(1, 0.5 / (radius * Math.tan(17.5 * Math.PI / 180)));
+  return {
+    distance,
+    x: portrait ? 0.82 : 0.96,
+    y: radius + (portrait ? 0.12 : 0.155),
+  };
+}
 
 /*
  * Act III: the spacecraft.
@@ -329,12 +338,12 @@ export function getOrbitInspectionCamera(portrait: boolean): CameraPose {
 
 const inspectionFrames: Record<CraftPart, CraftOrbitFrame> = {
   radiator: { theta: -25, elevation: 32, radius: 11, fov: 35, shift: [0.3, 0.12] },
-  docking: { theta: -68, elevation: 18, radius: 8.5, fov: 35, shift: [0.3, 0.12] },
+  docking: { theta: -60, elevation: 22, radius: 10.2, fov: 35, shift: [0.3, 0.12] },
   bus: { theta: -15, elevation: 32, radius: 10, fov: 35, shift: [0.3, 0.12] },
 };
 const inspectionPortraitFrames: Record<CraftPart, CraftOrbitFrame> = {
   radiator: { theta: -25, elevation: 32, radius: 19, fov: 40, shift: [0, 0.2] },
-  docking: { theta: -68, elevation: 18, radius: 16, fov: 40, shift: [0, 0.2] },
+  docking: { theta: -59, elevation: 21, radius: 18, fov: 40, shift: [0, 0.2] },
   bus: { theta: -15, elevation: 32, radius: 17, fov: 40, shift: [0, 0.2] },
 };
 const inspectionTargets: Record<CraftPart, Vec3> = {

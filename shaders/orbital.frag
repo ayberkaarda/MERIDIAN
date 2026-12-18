@@ -21,7 +21,7 @@ void main() {
   // A narrow cool rim separates the dark side from the near-black background.
   float rim = pow(1.0 - clamp(dot(normal, viewDirection), 0.0, 1.0), 3.0) * 0.35;
 
-  vec3 color = uAlbedo * (diffuse * uLightColor + 0.035) + rim * uRimColor;
+  vec3 color = uAlbedo * (diffuse * uLightColor + 0.09) + rim * uRimColor;
   gl_FragColor = vec4(color * uFade, 1.0);
 
   #include <tonemapping_fragment>

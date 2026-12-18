@@ -61,6 +61,7 @@ export function Spacecraft() {
       hull: createCraftMaterial('hull', quality),
       radiator: createCraftMaterial('radiator', quality),
       dark: createCraftMaterial('dark', quality),
+      insulation: createCraftMaterial('insulation', quality),
     }),
     [quality],
   );
@@ -69,6 +70,7 @@ export function Spacecraft() {
       materials.hull.dispose();
       materials.radiator.dispose();
       materials.dark.dispose();
+      materials.insulation.dispose();
     },
     [materials],
   );
@@ -153,6 +155,9 @@ export function Spacecraft() {
         <mesh position={[-3.45, 0, 0]} rotation={FACING_X} material={materials.hull}>
           <torusGeometry args={[0.34, 0.055, ringTube, ringRadial]} />
         </mesh>
+        <mesh position={[-3.42, 0, 0]} rotation={FACING_X} material={materials.insulation}>
+          <torusGeometry args={[0.28, 0.018, ringTube, ringRadial]} />
+        </mesh>
         <mesh position={[-3.28, 0, 0]} rotation={ALONG_X} material={materials.dark}>
           <cylinderGeometry args={[0.24, 0.26, 0.32, radial]} />
         </mesh>
@@ -164,6 +169,16 @@ export function Spacecraft() {
         <mesh position={[-1.9, 0, 0]} rotation={ALONG_X} material={materials.hull}>
           <cylinderGeometry args={[0.56, 0.56, 1.5, radial]} />
         </mesh>
+        {[-2.61, -2.48, -1.32, -1.18].map((x, i) => (
+          <mesh key={x} position={[x, 0, 0]} rotation={ALONG_X} material={i === 1 ? materials.insulation : materials.dark}>
+            <cylinderGeometry args={[0.568, 0.568, i === 1 ? 0.11 : 0.045, radial]} />
+          </mesh>
+        ))}
+        {[-1, 1].map((side) => (
+          <mesh key={side} position={[-1.89, 0.035, side * 0.55]} material={materials.dark}>
+            <boxGeometry args={[0.88, 0.14, 0.035]} />
+          </mesh>
+        ))}
         <mesh position={[-1.0, 0, 0]} rotation={ALONG_X} material={materials.dark}>
           <cylinderGeometry args={[0.36, 0.4, 0.3, radial]} />
         </mesh>
@@ -172,19 +187,28 @@ export function Spacecraft() {
         <mesh position={[0.25, 0, 0]} rotation={ALONG_X} material={materials.hull}>
           <cylinderGeometry args={[0.46, 0.46, 2.4, 6]} />
         </mesh>
+        {[-0.88, -0.64, 0.02, 0.72, 1.36].map((x) => (
+          <mesh key={x} position={[x, 0, 0]} rotation={ALONG_X} material={materials.dark}>
+            <cylinderGeometry args={[0.477, 0.477, 0.056, 6]} />
+          </mesh>
+        ))}
         {quality.details ? <>
           <mesh position={[0.85, 0.52, 0]} material={materials.dark}>
             <cylinderGeometry args={[0.025, 0.025, 0.22, 6]} />
           </mesh>
-          <mesh position={[0.85, 0.68, 0]} material={materials.radiator}>
+          <mesh position={[0.85, 0.68, 0]} material={materials.hull}>
             <cylinderGeometry args={[0.3, 0.05, 0.12, radial]} />
           </mesh>
         </> : null}
         </group>
-        {/* Radiator array: two wings of three panels, edge-on along +/-Z. */}
+        {/* Radiator array: two wings of four panels, edge-on along +/-Z. */}
         {[-1, 1].map((side) => <group key={side} ref={side < 0 ? wingLeft : wingRight}>
-          {
-          PANEL_X.map((x) => (
+          {[-1, 1].map((end) => (
+            <mesh key={end} position={[0.18, 0, side * WING_Z + end * 1.05]} material={materials.hull}>
+              <boxGeometry args={[2.2, 0.04, 0.028]} />
+            </mesh>
+          ))}
+          {PANEL_X.map((x) => (
             <mesh key={`${side}:${x}`} position={[x, 0, side * WING_Z]} material={materials.radiator}>
               <boxGeometry args={PANEL_SIZE} />
             </mesh>
@@ -195,9 +219,14 @@ export function Spacecraft() {
         <mesh position={[1.9, 0, 0]} rotation={ALONG_X} material={materials.dark}>
           <cylinderGeometry args={[0.18, 0.18, 0.9, radial]} />
         </mesh>
-        <mesh position={[2.55, 0, 0]} rotation={ALONG_X} material={materials.hull}>
+        <mesh position={[2.55, 0, 0]} rotation={ALONG_X} material={materials.insulation}>
           <cylinderGeometry args={[0.42, 0.42, 0.5, radial]} />
         </mesh>
+        {[2.32, 2.78].map((x) => (
+          <mesh key={x} position={[x, 0, 0]} rotation={ALONG_X} material={materials.hull}>
+            <cylinderGeometry args={[0.44, 0.44, 0.06, radial]} />
+          </mesh>
+        ))}
         <mesh position={[3.15, 0, 0]} rotation={ALONG_X} material={materials.dark}>
           <cylinderGeometry args={[0.2, 0.48, 0.7, radial, 1, true]} />
         </mesh>

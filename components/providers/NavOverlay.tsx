@@ -2,6 +2,7 @@
 
 import { AnimatePresence, LazyMotion, m, type Variants } from "framer-motion";
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
+import { MeridianMark } from "@/components/ui/MeridianMark";
 import { acts, copy } from "@/data/copy";
 import { footerLinks } from "@/data/footer";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -150,6 +151,7 @@ export function NavOverlay({ open, setOpen, present, onExitComplete, triggerRef,
           >
             <div className="nav-overlay__bar">
               <p id={titleId} className="site-header__wordmark">
+                <MeridianMark />
                 {copy.brand.name}
               </p>
               <button ref={closeRef} type="button" className="nav-toggle type-meta" onClick={close}>
@@ -172,7 +174,7 @@ export function NavOverlay({ open, setOpen, present, onExitComplete, triggerRef,
                       <span className="nav-acts__numeral type-meta">{act.numeral}</span>
                       <span className="nav-acts__mask">
                         <m.span
-                          className="nav-acts__title type-display"
+                          className="nav-acts__title"
                           variants={lineVariants}
                           custom={{ reduced, index } satisfies LineCustom}
                         >

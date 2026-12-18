@@ -12,7 +12,12 @@ test('sections match visual baselines at desktop and mobile sizes', async ({ pag
   await expect(page.getByText('INITIALIZING SYSTEM')).toBeHidden({ timeout: 15_000 });
   await page.evaluate(() => document.fonts.ready);
   await page.addStyleTag({
-    content: 'canvas, .cursor, .site-footer__clock-time { visibility: hidden !important; }',
+    // Use the production still to keep the rotating planet deterministic.
+    content: `
+      canvas, .cursor, .site-footer__clock-time { visibility: hidden !important; }
+      .hero { --poster: url('/textures/poster-earth.webp'); }
+      @media (aspect-ratio < 9/10) { .hero { --poster: url('/textures/poster-phone.webp'); } }
+    `,
   });
 
   for (const selector of sectionsToCapture) {
@@ -31,6 +36,8 @@ test('sections match visual baselines at desktop and mobile sizes', async ({ pag
         return position;
       }, reducedMotion);
       await expect.poll(() => page.evaluate((value) => Math.abs(window.scrollY - value), expectedScroll)).toBeLessThanOrEqual(1);
+    } else if (selector === '#departure') {
+      await page.evaluate(() => window.scrollTo(0, 0));
     } else {
       await heading.evaluate((element) => element.scrollIntoView({ block: 'center' }));
     }

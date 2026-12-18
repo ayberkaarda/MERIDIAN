@@ -161,16 +161,18 @@
   }
 
   .tech__button[aria-current="true"] {
-    color: var(--ink-light);
+    color: var(--theme-ink);
   }
 
   .tech__title {
-    font-family: var(--font-instrument-serif), ui-serif, Georgia, serif;
-    font-size: var(--font-editorial-size);
+    font-family: var(--font-geist-sans), sans-serif;
+    font-size: clamp(28px, 3.4vw, 60px);
     line-height: var(--font-editorial-leading);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.045em;
     text-transform: uppercase;
   }
+
+  .tech__button[aria-current="true"] .tech__number { color: var(--theme-signal); }
 
   .tech__number {
     flex: none;
@@ -184,7 +186,6 @@
       column-gap: var(--space-8);
       min-height: 100svh;
       padding-block-end: var(--space-6);
-      padding-inline-end: calc(var(--gutter) + var(--space-16));
     }
 
     .tech__index {

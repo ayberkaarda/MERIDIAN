@@ -21,13 +21,13 @@ export const orbitalQuality: Record<DeviceTier, OrbitalQuality> = {
   low: { bodies: [3, 4, 5], ringSegments: 128, coreDetail: 0 },
 };
 
-const LIGHT_COLOR = new Color(1, 0.975, 0.95);
-const RIM_COLOR = new Color(0.64, 0.68, 0.73);
-/** Desaturated graphite for the core; bodies sit a step lighter so they read at small sizes. */
-const CORE_ALBEDO = new Color(0.3, 0.3, 0.29);
-const BODY_ALBEDO = new Color(0.58, 0.57, 0.55);
+const LIGHT_COLOR = new Color(1, 0.98, 1.0);
+const RIM_COLOR = new Color(0.18, 0.55, 1.0);
+/** Cobalt core with bright satellites for contrast against the stars. */
+const CORE_ALBEDO = new Color(0.12, 0.37, 0.8);
+const BODY_ALBEDO = new Color(1.7, 1.9, 2.2);
 /** --ink-light; three converts the sRGB hex to linear. */
-const RING_COLOR = new Color('#f4f1ea');
+const RING_COLOR = new Color('#a3d5ff');
 
 export function createFacetMaterial(kind: 'core' | 'body'): ShaderMaterial {
   return new ShaderMaterial({

@@ -5,7 +5,6 @@ import { AppProviders } from "@/components/providers/AppProviders";
 import { Preloader } from "@/components/ui/Preloader";
 import { Cursor } from "@/components/ui/Cursor";
 import { Nav } from "@/components/ui/Nav";
-import { ProgressRail } from "@/components/ui/ProgressRail";
 import { copy } from "@/data/copy";
 import { SceneMount } from "@/components/canvas/SceneMount";
 import { SceneScrollBridge } from "@/hooks/SceneScrollBridge";
@@ -34,8 +33,7 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "MERIDIAN",
-  description: "MERIDIAN",
+  ...copy.metadata,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -54,7 +52,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Preloader />
           <Cursor />
           <Nav />
-          <ProgressRail />
           <div style={{ position: 'relative', zIndex: 1 }}>{children}</div>
         </AppProviders>
       </body>
